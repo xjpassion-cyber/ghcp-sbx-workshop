@@ -1,0 +1,31 @@
+---
+import { UI, linkParts } from '../i18n.mjs';
+import {
+  DEFAULT_BRANCH, NOTICES_ANCHOR, REPOSITORY_URL, SOURCE_LANGUAGE, hrefFor, pageFor, type LanguageCode,
+} from '../site-config.mjs';
+
+interface Props {
+  lang: LanguageCode;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang].footer;
+const base = import.meta.env.BASE_URL;
+// The notices are in the sources and licenses section of README.md, in the source language if README.md isn't translated.
+const readme = pageFor('README.md', lang) ?? pageFor('README.md', SOURCE_LANGUAGE);
+const links = {
+  license: [`${REPOSITORY_URL}/blob/${DEFAULT_BRANCH}/LICENSE`],
+  notices: readme ? [`${hrefFor(base, readme.doc, readme.lang)}#${NOTICES_ANCHOR[readme.lang]}`] : [],
+  design: ['https://www.uistyleguide.com/style/minimalism-swiss-style', 'https://www.uistyleguide.com/style/dark-mode-oled'],
+};
+---
+<footer class="site-footer">
+  <p>
+    {linkParts(t.license, links.license).map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+    {linkParts(t.notices, links.notices).map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+  </p>
+  <p>
+    {linkParts(t.design, links.design).map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+    {t.fonts}
+  </p>
+</footer>

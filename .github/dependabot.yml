@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # Astro site that publishes the workshop docs
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: weekly
+    groups:
+      # Update the Astro packages together in one pull request.
+      astro:
+        patterns:
+          - astro
+          - "@astrojs/*"
+    ignore:
+      # Don't update to TypeScript 7.x, which the current Astro doesn't support.
+      - dependency-name: typescript
+        versions:
+          - "7.x"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

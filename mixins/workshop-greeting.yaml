@@ -1,0 +1,20 @@
+# syntax=docker/sandbox-kit:3
+# Copyright 2026 Docker, Inc. Apache-2.0. See LICENSE-APACHE-2.0 and NOTICE.
+# Modified from the original MOTD example: the name, output path, and content were changed for the workshop.
+schemaVersion: "3"
+kind: mixin
+displayName: Workshop greeting
+description: Template for building a v3 mixin that creates one workshop file
+version: "0.1.0"
+provides: ["workshop-greeting"]
+args:
+  greeting:
+    default: workshop
+    pattern: "^[a-z]+$"
+    buildArg: GREETING
+build: |
+  FROM busybox:1.37 AS build
+  ARG GREETING
+  RUN mkdir -p /out/etc && printf 'workshop: %s\n' "$GREETING" > /out/etc/workshop-greeting
+  FROM scratch
+  COPY --from=build /out/ /

@@ -1,0 +1,28 @@
+---
+import { execFileSync } from 'node:child_process';
+import { UI } from '../i18n.mjs';
+import { DEFAULT_BRANCH, REPOSITORY_URL, REPO_ROOT, languageFor, type SitePage } from '../site-config.mjs';
+
+interface Props {
+  page: SitePage;
+}
+
+const { page } = Astro.props;
+// The Markdown file the page is built from, such as docs/guide.md or localizations/ko/docs/guide.md
+const { source } = page;
+const t = UI[page.lang];
+let stamp = '';
+let updated = '';
+try {
+  stamp = execFileSync('git', ['log', '-1', '--format=%cI', '--', source], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+  if (stamp) {
+    updated = new Intl.DateTimeFormat(languageFor(page.lang).dateLocale, { dateStyle: 'long', timeZone: 'Asia/Seoul' }).format(new Date(stamp));
+  }
+} catch {
+  // If the Git history can't be read, the page shows no date.
+}
+---
+<p class="source-info">
+  <span>{t.sourceInfo.source}: <a href={`${REPOSITORY_URL}/blob/${DEFAULT_BRANCH}/${source}`}>{source}<span class="ext" aria-hidden="true">↗</span><span class="sr-only">{t.content.repoLink}</span></a></span>
+  {updated && <span>{t.sourceInfo.updated}: <time datetime={stamp}>{updated}</time></span>}
+</p>

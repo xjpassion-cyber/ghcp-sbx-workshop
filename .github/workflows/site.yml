@@ -1,0 +1,61 @@
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - docs/**
+      - localizations/**
+      - site/**
+      - .github/workflows/site.yml
+  pull_request:
+    paths:
+      - README.md
+      - docs/**
+      - localizations/**
+      - site/**
+      - .github/workflows/site.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Don't run in participant repositories created from the template.
+    if: github.repository == 'devkimchi/github-copilot-sandbox-workshop'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: site-build-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The site reads each page's last updated date from the Git history.
+          fetch-depth: 0
+      # Install, build (Astro, Pagefind index, and link and anchor check), and upload the Pages artifact
+      - uses: withastro/action@v6
+        with:
+          path: ./site
+          node-version: 24
+          cache: false
+
+  deploy:
+    if: github.repository == 'devkimchi/github-copilot-sandbox-workshop' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a problem with the workshop materials or scripts.
+labels: []
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem description
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Execution environment and relevant logs
+      description: Include your OS and tool versions, and remove any tokens or personal information.
